@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Publier un Produit{% endblock %}
+
+{% block content %}
+<h4 class="fw-bold mb-4"><i class="bi bi-plus-circle me-2"></i>Publier un Produit sur Marché Boubess</h4>
+
+{% if messages %}
+{% for message in messages %}
+<div class="alert alert-danger">{{ message }}</div>
+{% endfor %}
+{% endif %}
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label"><strong>Produit (depuis vos Stocks) *</strong></label>
+                <select name="produit" class="form-select" required>
+                    <option value="">-- Choisir un produit --</option>
+                    {% for p in produits_stock %}
+                    <option value="{{ p.id }}">{{ p.nom }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label"><strong>Titre affiché *</strong></label>
+                <input type="text" name="titre" class="form-control" required placeholder="Ex: Écouteurs Bluetooth sans fil">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label"><strong>Description</strong></label>
+                <textarea name="description" class="form-control" rows="3" placeholder="Décrivez le produit..."></textarea>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label"><strong>Prix affiché (FCFA) *</strong></label>
+                    <input type="number" step="0.01" name="prix_affiche" class="form-control" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label"><strong>Catégorie</strong></label>
+                    <select name="categorie_marche" class="form-select">
+                        <option value="">-- Aucune --</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat.id }}">{{ cat.nom }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label"><strong>Photo</strong></label>
+                <input type="file" name="photo" class="form-control" accept="image/*">
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-dark">📢 Publier</button>
+                <a href="/marche-boubess/ma-boutique/" class="btn btn-secondary">← Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

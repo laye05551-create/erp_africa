@@ -24,10 +24,17 @@ urlpatterns = [
     path('stocks/', include('stocks.urls')),
     path('clients/', include('facturation.urls_clients')),
     path('factures/', include('facturation.urls_factures')),
+    path('crm/', include('crm.urls')),
+     path('marche-boubess/', include('marche_boubess.urls')),
     path('login/', auth_views.LoginView.as_view(
     template_name='registration/login.html'
 ), name='login_page'),
     path('comptabilite/', include('comptabilite.urls')),
 ]
+
+from django.conf import settings
+from django.conf.urls.static import static
+
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
  
 handler404 = 'django.views.defaults.page_not_found'

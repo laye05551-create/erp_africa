@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Ajouter un Prospect{% endblock %}
+
+{% block content %}
+<h4 class="fw-bold mb-4"><i class="bi bi-person-plus me-2"></i>Ajouter un Prospect</h4>
+
+{% if messages %}
+{% for message in messages %}
+<div class="alert alert-danger">{{ message }}</div>
+{% endfor %}
+{% endif %}
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label"><strong>Nom du contact *</strong></label>
+                    <input type="text" name="nom" class="form-control" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label"><strong>Société</strong></label>
+                    <input type="text" name="societe" class="form-control">
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label"><strong>Téléphone</strong></label>
+                    <input type="text" name="telephone" class="form-control">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label"><strong>Email</strong></label>
+                    <input type="email" name="email" class="form-control">
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label"><strong>Adresse</strong></label>
+                <textarea name="adresse" class="form-control" rows="2"></textarea>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label"><strong>Source</strong></label>
+                <select name="source" class="form-select">
+                    <option value="">-- Non renseigné --</option>
+                    {% for code, label in sources %}
+                    <option value="{{ code }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-dark">💾 Enregistrer</button>
+                <a href="/crm/prospects/" class="btn btn-secondary">← Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

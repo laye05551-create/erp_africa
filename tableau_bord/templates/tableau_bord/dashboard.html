@@ -13,7 +13,8 @@
         /* SIDEBAR DESKTOP */
         .sidebar {
             background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
-            min-height: 100vh;
+            height: 100vh;
+            overflow-y: auto;
             padding: 20px;
             position: fixed;
             width: 220px;
@@ -21,7 +22,8 @@
             left: 0;
             z-index: 100;
             transition: transform 0.3s ease;
-        }
+}
+        
         .sidebar a {
             color: #adb5bd;
             text-decoration: none;
@@ -139,6 +141,8 @@
             <a href="/erp-admin-secret/"><i class="bi bi-gear me-2"></i>Administration</a>
             {% endif %}
             <a href="/entreprises/membres/"><i class="bi bi-person-badge me-2"></i>Membres</a>
+            <a href="/crm/prospects/"><i class="bi bi-person-lines-fill me-2"></i>Prospects (CRM)</a>
+            <a href="/marche-boubess/ma-boutique/"><i class="bi bi-shop me-2"></i>Marché Boubess</a>
             <a href="/dashboard/ia/"><i class="bi bi-robot me-2"></i>Analyse IA</a>
             <form method="post" action="/logout/" style="margin:0">
                 {% csrf_token %}

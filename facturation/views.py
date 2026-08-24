@@ -122,6 +122,7 @@ def liste_factures(request):
 
 
 @login_required
+@login_required
 def ajouter_facture(request):
     entreprise = get_entreprise(request)
     if not entreprise:
@@ -130,9 +131,19 @@ def ajouter_facture(request):
     produits = Produit.objects.filter(entreprise=entreprise)
     if request.method == 'POST':
         client_id = request.POST.get('client')
-        numero = request.POST.get('numero')
+        numero = request.POST.get('numero', '').strip()
         date_echeance = request.POST.get('date_echeance')
         client = get_object_or_404(Client, id=client_id)
+
+        # Vérifier que le numéro n'existe pas déjà pour cette entreprise
+        if Facture.objects.filter(entreprise=entreprise, numero=numero).exists():
+            messages.error(request, f'Le numéro de facture "{numero}" existe déjà. Choisissez-en un autre.')
+            return render(request, 'facturation/ajouter_facture.html', {
+                'clients': clients,
+                'produits': produits,
+                'entreprise': entreprise
+            })
+
         facture = Facture.objects.create(
             entreprise=entreprise,
             client=client,
@@ -143,16 +154,27 @@ def ajouter_facture(request):
         produit_ids = request.POST.getlist('produit')
         quantites = request.POST.getlist('quantite')
         prix = request.POST.getlist('prix_unitaire')
+
+        lignes_valides = 0
         for i in range(len(produit_ids)):
-            if produit_ids[i]:
-                produit = get_object_or_404(Produit, id=produit_ids[i])
-                LigneFacture.objects.create(
-                    facture=facture,
-                    produit=produit,
-                    quantite=quantites[i],
-                    prix_unitaire=prix[i],
-                )
-        messages.success(request, 'Facture créée avec succès !')
+            if produit_ids[i] and quantites[i].strip() and prix[i].strip():
+                try:
+                    produit = get_object_or_404(Produit, id=produit_ids[i])
+                    LigneFacture.objects.create(
+                        facture=facture,
+                        produit=produit,
+                        quantite=int(quantites[i]),
+                        prix_unitaire=float(prix[i]),
+                    )
+                    lignes_valides += 1
+                except (ValueError, TypeError):
+                    continue
+
+        if lignes_valides == 0:
+            messages.warning(request, 'Facture créée, mais aucune ligne valide n\'a été ajoutée (vérifiez les quantités et prix).')
+        else:
+            messages.success(request, 'Facture créée avec succès !')
+
         return redirect('/factures/')
     return render(request, 'facturation/ajouter_facture.html', {
         'clients': clients,
@@ -160,7 +182,7 @@ def ajouter_facture(request):
         'entreprise': entreprise
     })
 
-
+@login_required
 @login_required
 def modifier_statut_facture(request, facture_id):
     entreprise = get_entreprise(request)
@@ -168,12 +190,36 @@ def modifier_statut_facture(request, facture_id):
         return redirect('/')
     facture = get_object_or_404(Facture, id=facture_id, entreprise=entreprise)
     if request.method == 'POST':
-        facture.statut = request.POST.get('statut')
+        ancien_statut = facture.statut
+        nouveau_statut = request.POST.get('statut')
+        facture.statut = nouveau_statut
         facture.save()
+
+        # Si la facture vient de passer à "Payée", on notifie le client par email
+        if nouveau_statut == 'PY' and ancien_statut != 'PY' and facture.client.email:
+            from django.core.mail import send_mail
+            from django.conf import settings
+            try:
+                send_mail(
+                    subject=f'Paiement confirmé — Facture {facture.numero}',
+                    message=(
+                        f"Bonjour {facture.client.nom},\n\n"
+                        f"Nous confirmons la réception du paiement pour la facture N° {facture.numero}.\n\n"
+                        f"Montant réglé : {facture.total_ttc:,.0f} FCFA\n"
+                        f"Date d'émission : {facture.date_emission}\n\n"
+                        f"Merci pour votre confiance !\n\n"
+                        f"— {entreprise.nom}"
+                    ),
+                    from_email=settings.DEFAULT_FROM_EMAIL,
+                    recipient_list=[facture.client.email],
+                    fail_silently=True,
+                )
+            except Exception:
+                pass
+
         messages.success(request, 'Statut mis à jour !')
         return redirect('/factures/')
     return render(request, 'facturation/modifier_statut.html', {'facture': facture, 'entreprise': entreprise})
-
 
 @login_required
 def supprimer_facture(request, facture_id):

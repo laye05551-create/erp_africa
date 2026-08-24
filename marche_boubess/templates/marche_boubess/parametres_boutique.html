@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Paramètres Boutique{% endblock %}
+
+{% block content %}
+<h4 class="fw-bold mb-4"><i class="bi bi-gear me-2"></i>Paramètres de ma Boutique</h4>
+
+{% if messages %}
+{% for message in messages %}
+<div class="alert alert-success">{{ message }}</div>
+{% endfor %}
+{% endif %}
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="mb-4">
+                <label class="form-label"><strong>Numéro WhatsApp</strong></label>
+                <input type="text" name="whatsapp" class="form-control" value="{{ entreprise.whatsapp }}" placeholder="Ex: 221771234567 (avec indicatif, sans espace ni +)">
+                <small class="text-muted">Les clients vous contacteront directement sur ce numéro.</small>
+            </div>
+
+            <hr>
+
+            <div class="mb-3 form-check">
+                <input type="checkbox" name="accepte_wave" class="form-check-input" id="accepteWave" {% if entreprise.accepte_wave %}checked{% endif %}>
+                <label class="form-check-label" for="accepteWave"><strong>J'accepte les paiements Wave</strong></label>
+            </div>
+            <div class="mb-4">
+                <label class="form-label">Numéro Wave</label>
+                <input type="text" name="numero_wave" class="form-control" value="{{ entreprise.numero_wave }}">
+            </div>
+
+            <div class="mb-3 form-check">
+                <input type="checkbox" name="accepte_orange_money" class="form-check-input" id="accepteOM" {% if entreprise.accepte_orange_money %}checked{% endif %}>
+                <label class="form-check-label" for="accepteOM"><strong>J'accepte Orange Money</strong></label>
+            </div>
+            <div class="mb-4">
+                <label class="form-label">Numéro Orange Money</label>
+                <input type="text" name="numero_orange_money" class="form-control" value="{{ entreprise.numero_orange_money }}">
+            </div>
+
+            <button type="submit" class="btn btn-dark">💾 Enregistrer</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

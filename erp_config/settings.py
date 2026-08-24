@@ -25,6 +25,8 @@ INSTALLED_APPS = [
     'stocks',
     'facturation',
     'tableau_bord',
+     'crm',
+     'marche_boubess',
 
 ]
 
@@ -81,6 +83,9 @@ LANGUAGE_CODE = 'fr-fr'
 TIME_ZONE = 'Africa/Dakar'
 USE_I18N = True
 USE_TZ = True
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
 
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'

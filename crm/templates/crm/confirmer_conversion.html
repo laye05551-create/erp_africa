@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}Convertir en Client{% endblock %}
+
+{% block content %}
+<h4 class="fw-bold mb-4">🎉 Convertir ce prospect en client</h4>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <p>Vous êtes sur le point de convertir <strong>{{ prospect.nom }}</strong> en client officiel.</p>
+
+        <div class="alert alert-info">
+            Un nouveau client sera créé avec les informations suivantes :
+            <ul class="mb-0 mt-2">
+                <li><strong>Nom :</strong> {{ prospect.societe|default:prospect.nom }}</li>
+                <li><strong>Téléphone :</strong> {{ prospect.telephone|default:"—" }}</li>
+                <li><strong>Email :</strong> {{ prospect.email|default:"—" }}</li>
+                <li><strong>Adresse :</strong> {{ prospect.adresse|default:"—" }}</li>
+            </ul>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-success">✅ Confirmer la conversion</button>
+                <a href="/crm/prospects/detail/{{ prospect.id }}/" class="btn btn-secondary">← Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

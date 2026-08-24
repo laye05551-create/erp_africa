@@ -12,7 +12,8 @@
         /* SIDEBAR DESKTOP */
         .sidebar {
             background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
-            min-height: 100vh;
+            height: 100vh;
+            overflow-y: auto;
             padding: 20px;
             position: fixed;
             width: 220px;
@@ -22,19 +23,19 @@
             transition: transform 0.3s ease;
         }
         .sidebar a {
-            color: #adb5bd;
-            text-decoration: none;
-            display: block;
-            padding: 10px 15px;
-            border-radius: 10px;
-            margin-bottom: 5px;
-            font-size: 0.9rem;
-        }
+           color: #adb5bd;
+           text-decoration: none;
+           display: block;
+           padding: 7px 12px;
+           border-radius: 8px;
+           margin-bottom: 2px;
+           font-size: 0.82rem;
+}
         .sidebar a:hover, .sidebar a.active {
             background: rgba(255,255,255,0.1);
             color: white;
         }
-        .brand { color: #fff; font-weight: bold; font-size: 1.2rem; margin-bottom: 20px; display: block; }
+        .brand { color: #fff; font-weight: bold; font-size: 1.1rem; margin-bottom: 10px; display: block; }
         .main-content { margin-left: 220px; padding: 30px; }
         .card { border-radius: 15px; border: none; box-shadow: 0 2px 15px rgba(0,0,0,0.08); }
         .logout-btn { color: #ff6b6b !important; margin-top: 20px; }
@@ -115,8 +116,14 @@
             <a href="/factures/" {% if active == 'factures' %}class="active"{% endif %}>
                 <i class="bi bi-receipt me-2"></i>Factures
             </a>
-            <a href="/entreprises/membres/" {% if active == 'membres' %}class="active"{% endif %}>
+                        <a href="/entreprises/membres/" {% if active == 'membres' %}class="active"{% endif %}>
                 <i class="bi bi-person-badge me-2"></i>Membres
+            </a>
+            <a href="/crm/prospects/" {% if active == 'crm' %}class="active"{% endif %}>
+                <i class="bi bi-person-lines-fill me-2"></i>Prospects (CRM)
+            </a>
+            <a href="/marche-boubess/ma-boutique/" {% if active == 'marche' %}class="active"{% endif %}>
+                <i class="bi bi-shop me-2"></i>Marché Boubess
             </a>
             {% if user.is_superuser %}
             <a href="/erp-admin-secret/"><i class="bi bi-gear me-2"></i>Administration</a>

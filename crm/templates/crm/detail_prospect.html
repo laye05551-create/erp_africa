@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ prospect.nom }} — Détail{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">{{ prospect.nom }}</h4>
+    {% if prospect.statut != 'GA' %}
+    <a href="/crm/prospects/convertir/{{ prospect.id }}/" class="btn btn-success">
+        <i class="bi bi-check-circle me-1"></i>Convertir en Client
+    </a>
+    {% endif %}
+</div>
+
+{% if messages %}
+{% for message in messages %}
+<div class="alert alert-success">{{ message }}</div>
+{% endfor %}
+{% endif %}
+
+<div class="row">
+    <!-- Colonne infos -->
+    <div class="col-md-4 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted mb-3">📋 Informations</h6>
+                {% if prospect.societe %}<p><strong>Société:</strong> {{ prospect.societe }}</p>{% endif %}
+                {% if prospect.telephone %}<p><strong>Téléphone:</strong> {{ prospect.telephone }}</p>{% endif %}
+                {% if prospect.email %}<p><strong>Email:</strong> {{ prospect.email }}</p>{% endif %}
+                {% if prospect.adresse %}<p><strong>Adresse:</strong> {{ prospect.adresse }}</p>{% endif %}
+                {% if prospect.source %}<p><strong>Source:</strong> {{ prospect.get_source_display }}</p>{% endif %}
+                {% if prospect.assigne_a %}<p><strong>Assigné à:</strong> {{ prospect.assigne_a.username }}</p>{% endif %}
+                <p class="mb-0"><strong>Statut:</strong>
+                    {% if prospect.statut == 'NO' %}
+                        <span class="badge bg-secondary">{{ prospect.get_statut_display }}</span>
+                    {% elif prospect.statut == 'CO' %}
+                        <span class="badge bg-info">{{ prospect.get_statut_display }}</span>
+                    {% elif prospect.statut == 'NE' %}
+                        <span class="badge bg-warning text-dark">{{ prospect.get_statut_display }}</span>
+                    {% elif prospect.statut == 'GA' %}
+                        <span class="badge bg-success">{{ prospect.get_statut_display }}</span>
+                    {% else %}
+                        <span class="badge bg-danger">{{ prospect.get_statut_display }}</span>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+
+        {% if prospect.statut != 'GA' %}
+        <div class="card shadow-sm mt-3">
+            <div class="card-body">
+                <a href="/crm/prospects/supprimer/{{ prospect.id }}/" class="btn btn-outline-danger btn-sm w-100">
+                    🗑️ Supprimer ce prospect
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Colonne interactions -->
+    <div class="col-md-8">
+        {% if prospect.statut != 'GA' %}
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-dark text-white">
+                <h6 class="mb-0">➕ Ajouter une Interaction</h6>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Type</label>
+                            <select name="type_interaction" class="form-select" required>
+                                {% for code, label in types_interaction %}
+                                <option value="{{ code }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Prochain contact prévu</label>
+                            <input type="date" name="date_prochain_contact" class="form-control">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Note</label>
+                        <textarea name="note" class="form-control" rows="3" required placeholder="Ex: Client intéressé, attend un devis..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Changer le statut</label>
+                        <select name="statut" class="form-select">
+                            <option value="">-- Ne pas changer --</option>
+                            {% for code, label in statuts %}
+                            <option value="{{ code }}" {% if prospect.statut == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-dark">Enregistrer l'interaction</button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white">
+                <h6 class="mb-0">📜 Historique des Interactions</h6>
+            </div>
+            <div class="card-body">
+                {% for interaction in interactions %}
+                <div class="border-bottom pb-3 mb-3">
+                    <div class="d-flex justify-content-between">
+                        <strong>
+                            {% if interaction.type_interaction == 'AP' %}📞{% elif interaction.type_interaction == 'EM' %}✉️{% elif interaction.type_interaction == 'RV' %}🤝{% else %}📝{% endif %}
+                            {{ interaction.get_type_interaction_display }}
+                        </strong>
+                        <small class="text-muted">{{ interaction.date_interaction|date:"d/m/Y H:i" }}</small>
+                    </div>
+                    <p class="mb-1 mt-1">{{ interaction.note }}</p>
+                    {% if interaction.date_prochain_contact %}
+                    <small class="text-warning">📅 Prochain contact prévu : {{ interaction.date_prochain_contact|date:"d/m/Y" }}</small>
+                    {% endif %}
+                    {% if interaction.utilisateur %}
+                    <small class="text-muted d-block">par {{ interaction.utilisateur.username }}</small>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <p class="text-muted text-center mb-0">Aucune interaction enregistrée pour le moment.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<a href="/crm/prospects/" class="btn btn-secondary mt-4">← Retour à la liste</a>
+{% endblock %}

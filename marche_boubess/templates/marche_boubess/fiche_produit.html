@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ produit_publie.titre }} — Marché Boubess</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body { background: #f0f2f5; }
+        .navbar-marche { background: linear-gradient(90deg, #1a1a2e, #16213e); }
+        .photo-produit { width: 100%; max-height: 400px; object-fit: cover; border-radius: 12px; background: #e9ecef; }
+        .btn-whatsapp { background: #25D366; color: white; border: none; }
+        .btn-whatsapp:hover { background: #1ebc59; color: white; }
+        .badge-paiement { font-size: 0.9rem; padding: 8px 14px; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-marche navbar-dark mb-4">
+    <div class="container">
+        <a href="/marche-boubess/" class="navbar-brand fw-bold text-decoration-none">🛍️ Marché Boubess</a>
+    </div>
+</nav>
+
+<div class="container">
+    <a href="/marche-boubess/" class="btn btn-outline-secondary btn-sm mb-3">← Retour au catalogue</a>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            {% if produit_publie.photo %}
+            <img src="{{ produit_publie.photo.url }}" class="photo-produit" alt="{{ produit_publie.titre }}">
+            {% else %}
+            <div class="photo-produit d-flex align-items-center justify-content-center">
+                <i class="bi bi-image text-muted" style="font-size: 4rem;"></i>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="col-md-6">
+            <h2 class="fw-bold">{{ produit_publie.titre }}</h2>
+            <h3 class="text-success mb-3">{{ produit_publie.prix_affiche|floatformat:0 }} FCFA</h3>
+
+            <p class="text-muted">{{ produit_publie.description|default:"Aucune description fournie." }}</p>
+
+            <div class="card shadow-sm mb-3">
+                <div class="card-body">
+                    <h6 class="text-muted mb-2"><i class="bi bi-shop me-1"></i>Vendu par</h6>
+                    <p class="fw-bold mb-1">{{ produit_publie.entreprise.nom }}</p>
+                    <p class="mb-0 small">{{ produit_publie.entreprise.adresse }}, {{ produit_publie.entreprise.ville }}</p>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                {% if produit_publie.entreprise.accepte_wave %}
+                <span class="badge bg-primary badge-paiement"><i class="bi bi-wallet2 me-1"></i>Wave accepté</span>
+                {% endif %}
+                {% if produit_publie.entreprise.accepte_orange_money %}
+                <span class="badge badge-paiement" style="background:#FF7900;"><i class="bi bi-wallet2 me-1"></i>Orange Money accepté</span>
+                {% endif %}
+            </div>
+
+            {% if produit_publie.lien_whatsapp %}
+            <a href="{{ produit_publie.lien_whatsapp }}" target="_blank" class="btn btn-whatsapp btn-lg w-100">
+                <i class="bi bi-whatsapp me-2"></i>Contacter le vendeur sur WhatsApp
+            </a>
+            {% else %}
+            <p class="text-muted"><i class="bi bi-telephone me-1"></i>{{ produit_publie.entreprise.telephone }}</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

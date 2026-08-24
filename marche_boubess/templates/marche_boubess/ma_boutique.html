@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Ma Boutique — Marché Boubess{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="bi bi-shop me-2"></i>Ma Boutique (Marché Boubess)</h4>
+    <div class="d-flex gap-2">
+        <a href="/marche-boubess/parametres/" class="btn btn-outline-dark rounded-pill">
+            <i class="bi bi-gear me-2"></i>Paramètres
+        </a>
+        <a href="/marche-boubess/publier/" class="btn btn-dark rounded-pill">
+            <i class="bi bi-plus-lg me-2"></i>Publier un produit
+        </a>
+    </div>
+</div>
+
+{% if messages %}
+{% for message in messages %}
+<div class="alert alert-success">{{ message }}</div>
+{% endfor %}
+{% endif %}
+
+<div class="row g-3">
+    {% for pp in produits_publies %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm">
+            {% if pp.photo %}
+            <img src="{{ pp.photo.url }}" class="card-img-top" style="height:160px; object-fit:cover;" alt="{{ pp.titre }}">
+            {% endif %}
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h6 class="card-title mb-0">{{ pp.titre }}</h6>
+                    {% if pp.actif %}
+                    <span class="badge bg-success">En ligne</span>
+                    {% else %}
+                    <span class="badge bg-secondary">Retiré</span>
+                    {% endif %}
+                </div>
+                <p class="text-success fw-bold mb-2">{{ pp.prix_affiche|floatformat:0 }} FCFA</p>
+                <div class="d-flex gap-2">
+                    <a href="/marche-boubess/produit/{{ pp.id }}/" class="btn btn-outline-info btn-sm" target="_blank">Voir</a>
+                    {% if pp.actif %}
+                    <a href="/marche-boubess/retirer/{{ pp.id }}/" class="btn btn-outline-danger btn-sm">Retirer</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center text-muted py-5">
+        Aucun produit publié — <a href="/marche-boubess/publier/">Publier le premier</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

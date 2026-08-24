@@ -58,27 +58,72 @@ def inscription(request):
             email=email,
         )
 
+        # Créer l'utilisateur
         user = User(username=username, email=email)
         user.set_password(password1)
         user.save()
 
-        # Lier l'utilisateur à l'entreprise
+        # Lier l'utilisateur à l'entreprise en tant qu'Administrateur
         MembreEntreprise.objects.create(
             user=user,
             entreprise=entreprise,
-            role='AD', 
+            role='AD',
         )
 
-        # Envoyer email de notification
         from django.core.mail import send_mail
         from django.conf import settings
-        send_mail(
-            subject=f'Nouvelle inscription — {nom_entreprise}',
-            message=f'Une nouvelle entreprise vient de s\'inscrire !\n\nNom : {nom_entreprise}\nVille : {ville}\nTéléphone : {telephone}\nEmail : {email}\nUsername : {username}',
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[settings.ADMIN_EMAIL],
-            fail_silently=True,
-        )
+
+        # Email de bienvenue à la nouvelle entreprise inscrite
+        if email:
+            try:
+                send_mail(
+                    subject='Bienvenue sur ERP Africa ! 🌍',
+                    message=f'''Bonjour {nom_entreprise},
+
+Bienvenue sur ERP Africa — le logiciel de gestion conçu pour les PME africaines !
+
+Votre espace entreprise a été créé avec succès.
+
+Voici vos informations de connexion :
+- Identifiant : {username}
+- Lien de connexion : http://127.0.0.1:8000/login/
+
+Avec ERP Africa vous pouvez :
+✅ Gérer vos stocks et produits
+✅ Créer des factures PDF professionnelles
+✅ Gérer vos clients
+✅ Tenir votre comptabilité SYSCOHADA
+✅ Analyser vos données avec l'IA
+
+En cas de problème, contactez-nous : laye05551@gmail.com
+
+Bonne gestion !
+L'équipe ERP Africa 🇸🇳''',
+                    from_email=settings.DEFAULT_FROM_EMAIL,
+                    recipient_list=[email],
+                    fail_silently=True,
+                )
+            except Exception:
+                pass
+
+        # Email de notification à l'admin de la plateforme
+        try:
+            send_mail(
+                subject=f'Nouvelle inscription — {nom_entreprise}',
+                message=(
+                    f"Une nouvelle entreprise vient de s'inscrire !\n\n"
+                    f"Nom : {nom_entreprise}\n"
+                    f"Ville : {ville}\n"
+                    f"Téléphone : {telephone}\n"
+                    f"Email : {email}\n"
+                    f"Username : {username}"
+                ),
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                recipient_list=[settings.ADMIN_EMAIL],
+                fail_silently=True,
+            )
+        except Exception:
+            pass
 
         messages.success(request, 'Compte créé avec succès ! Connectez-vous maintenant.')
         return redirect('/login/')
@@ -118,11 +163,10 @@ def ajouter_membre(request):
             return redirect('/dashboard/')
 
     if request.method == 'POST':
-        if request.method == 'POST':
-           username = request.POST.get('username', '').strip()
-           email = request.POST.get('email', '').strip()
-           password = request.POST.get('password')  # pas de strip
-           role = request.POST.get('role')
+        username = request.POST.get('username', '').strip()
+        email = request.POST.get('email', '').strip()
+        password = request.POST.get('password')  # pas de strip
+        role = request.POST.get('role')
 
         if User.objects.filter(username=username).exists():
             messages.error(request, 'Ce nom d\'utilisateur existe déjà.')
