@@ -6,30 +6,43 @@
 <!-- En-tête -->
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h4 class="fw-bold mb-0"><i class="bi bi-receipt me-2"></i>Gestion des Factures</h4>
-    <div>
+    <div class="d-flex gap-2">
+        <a href="/factures/export/excel/" class="btn btn-outline-success rounded-pill">
+            <i class="bi bi-file-earmark-excel me-2"></i>Export Excel
+        </a>
         <a href="/factures/creer/" class="btn btn-dark rounded-pill">
             <i class="bi bi-plus-lg me-2"></i>Créer une Facture
         </a>
     </div>
 </div>
 
-<!-- Barre de recherche -->
+<!-- Barre de recherche + filtres date -->
 <form method="get" action="/factures/" class="mb-4">
-    <div class="input-group">
-        <input type="text" name="q" class="form-control"
-               placeholder="Rechercher par N° facture ou client..."
-               value="{{ recherche }}">
-        <button type="submit" class="btn btn-dark">
-            <i class="bi bi-search"></i>
-        </button>
-        {% if recherche %}
-        <a href="/factures/" class="btn btn-outline-secondary">
-            <i class="bi bi-x"></i> Effacer
-        </a>
-        {% endif %}
+    <div class="row g-2">
+        <div class="col-md-5">
+            <input type="text" name="q" class="form-control"
+                   placeholder="Rechercher par N° facture ou client..."
+                   value="{{ recherche }}">
+        </div>
+        <div class="col-md-3">
+            <input type="date" name="date_debut" class="form-control" value="{{ date_debut }}" title="Du">
+        </div>
+        <div class="col-md-3">
+            <input type="date" name="date_fin" class="form-control" value="{{ date_fin }}" title="Au">
+        </div>
+        <div class="col-md-1">
+            <button type="submit" class="btn btn-dark w-100">
+                <i class="bi bi-search"></i>
+            </button>
+        </div>
     </div>
-    {% if recherche %}
-    <small class="text-muted mt-1 d-block">{{ factures|length }} résultat(s) pour "{{ recherche }}"</small>
+    {% if recherche or date_debut or date_fin %}
+    <div class="mt-2">
+        <small class="text-muted">{{ factures|length }} résultat(s)</small>
+        <a href="/factures/" class="btn btn-outline-secondary btn-sm ms-2">
+            <i class="bi bi-x"></i> Effacer les filtres
+        </a>
+    </div>
     {% endif %}
 </form>
 
